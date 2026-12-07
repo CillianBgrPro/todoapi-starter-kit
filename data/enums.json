@@ -1,0 +1,12 @@
+{
+  "Status": [
+    { "name": "TODO", "value": "todo", "label": "À faire" },
+    { "name": "IN_PROGRESS", "value": "in_progress", "label": "En cours" },
+    { "name": "DONE", "value": "done", "label": "Terminée" }
+  ],
+  "Priority": [
+    { "name": "LOW", "value": "low", "label": "Basse" },
+    { "name": "MEDIUM", "value": "medium", "label": "Moyenne" },
+    { "name": "HIGH", "value": "high", "label": "Haute" }
+  ]
+}
