@@ -2,7 +2,7 @@
 
 from fastapi import FastAPI
 
-from app.routers import tags, tasks
+from app.routers import stats, tags, tasks
 
 app = FastAPI(
     title="TodoAPI",
@@ -12,6 +12,7 @@ app = FastAPI(
 
 app.include_router(tasks.router)
 app.include_router(tags.router)
+app.include_router(stats.router)
 
 
 @app.get("/health", tags=["health"])
