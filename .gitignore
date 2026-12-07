@@ -12,3 +12,6 @@ venv/
 # IDE
 .idea/
 .DS_Store
+
+# Cache local de Graphify
+graphify-out/cache/
