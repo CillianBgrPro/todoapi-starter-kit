@@ -4,15 +4,40 @@ API de gestion de tâches en Python / FastAPI, utilisée comme fil rouge de la j
 
 ## Installation
 
+### Méthode conseillée : uv
+
+[uv](https://docs.astral.sh/uv/) crée l'environnement et installe les dépendances en quelques secondes. Il sert aussi l'après-midi pour installer Graphify.
+
+1. Installer uv (une seule fois) :
+
+   ```bash
+   # macOS / Linux
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   # Windows (PowerShell)
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+
+2. Dans le dossier du projet :
+
+   ```bash
+   uv venv --python 3.12                    # installe Python 3.12 si besoin, crée .venv
+   uv pip install -r requirements-dev.txt
+   source .venv/bin/activate                # Windows : .venv\Scripts\activate
+   pytest -q                                # 24 tests verts : vous êtes prêts
+   ```
+
+### Sans uv
+
 Python 3.11 ou plus récent est nécessaire.
 
 ```bash
-git clone <url-du-depot> todoapi-starter-kit
-cd todoapi-starter-kit
 python -m venv .venv
 source .venv/bin/activate        # Windows : .venv\Scripts\activate
 pip install -r requirements-dev.txt
+pytest -q
 ```
+
+Les deux méthodes installent exactement les mêmes dépendances (`requirements-dev.txt`).
 
 ## Démarrer le projet (procédure actuelle)
 
