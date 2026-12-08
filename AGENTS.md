@@ -1,7 +1,7 @@
 # AGENTS.md — règles pour les agents de code
 
 <!--
-Modèle à compléter pendant le bloc 6.
+Modèle à compléter pendant la mission 3 (voir MISSIONS.md).
 Ce fichier est lu par les agents compatibles (Codex, OpenCode, Copilot CLI…).
 Selon votre outil, copiez-le aussi sous le nom attendu :
   - Claude Code : CLAUDE.md

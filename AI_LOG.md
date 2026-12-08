@@ -5,3 +5,7 @@
 3. Ce que nous avons rejeté ou simplifié dans son diff, et pourquoi :
 4. Test vérifié (nom du test, vu rouge puis vert) :
 5. Ce que nous saurions expliquer sans l'IA :
+
+## Notes
+
+<!-- Hypothèses de la mission 2, revue de la mission 3, nombre de clics de souris… -->
