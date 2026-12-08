@@ -170,7 +170,7 @@ Le README décrit 6 commandes à taper à la main avant chaque démo (section «
 
 - [ ] Écrire `scripts/reset_dev.sh` (macOS, Linux, Git Bash) ou `scripts/reset_dev.ps1` (Windows) qui les enchaîne et s'arrête à la première erreur.
 - [ ] Le lancer depuis VS Code : une tâche dans `.vscode/tasks.json`, liée à un raccourci clavier.
-- [ ] Bonus : un hook pre-commit qui lance `ruff check .` et bloque le commit s'il échoue.
+- [ ] Bonus : un hook pre-commit qui lance Ruff et bloque le commit s'il échoue, avec l'outil `pre-commit` (déjà installé avec `requirements-dev.txt`).
 
 **Vérification.** Une seule action depuis VS Code recrée la base, recharge les données et finit sur des tests verts. Bonus : une erreur de style volontaire fait échouer `git commit`.
 
@@ -194,7 +194,7 @@ Le README décrit 6 commandes à taper à la main avant chaque démo (section «
   ```
 
   où `"Reset dev"` est le `label` exact de votre tâche. Attention : `workbench.action.tasks.runTask` va dans `keybindings.json`, jamais dans `tasks.json`.
-- Le hook : un fichier `.git/hooks/pre-commit` (sans extension, rendu exécutable avec `chmod +x`) qui commence par `#!/bin/sh` et lance `ruff check .`. Si la commande échoue, le commit est refusé. Sous Windows, Git l'exécute aussi, via son propre shell.
+- Le hook : l'outil `pre-commit` lit un fichier `.pre-commit-config.yaml` à la racine du projet, qui liste les commandes à lancer avant chaque commit. Un hook `repo: local` avec `language: system` réutilise le Ruff de votre `.venv`. Ensuite, `pre-commit install` branche le tout dans Git ; documentation : https://pre-commit.com.
 
 </details>
 
@@ -262,17 +262,35 @@ if (-not $NoServer) { uvicorn app.main:app --reload }
 { "key": "ctrl+alt+r", "command": "workbench.action.tasks.runTask", "args": "reset dev" }
 ```
 
-**Bonus, le hook** : fichier `.git/hooks/pre-commit`, rendu exécutable avec `chmod +x .git/hooks/pre-commit` :
+**Bonus, le hook**, avec l'outil `pre-commit`. Créez `.pre-commit-config.yaml` à la racine du projet :
 
-```sh
-#!/bin/sh
-if ! ruff check .; then
-    echo "Lint en échec : commit refusé (essayez ruff check . --fix)."
-    exit 1
-fi
+```yaml
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: ruff check --fix
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format
+        language: system
+        types: [python]
 ```
 
-Pour tester : ajoutez un `import os` inutile dans un fichier, tentez un `git commit` : il doit être refusé.
+Puis branchez-le dans Git, une seule fois :
+
+```bash
+pre-commit install
+```
+
+À chaque `git commit`, Ruff vérifie et formate les fichiers Python modifiés. S'il a corrigé quelque chose, le commit est bloqué : refaites `git add`, puis `git commit`. `pre-commit run --all-files` lance les vérifications sur tout le projet.
+
+Si le commit échoue avec « Executable `ruff` not found », Git ne voit pas votre `.venv` : commitez depuis un terminal où le `.venv` est activé.
+
+Pour tester : ajoutez un `import os` inutile dans un fichier, tentez un `git commit` : il doit être refusé, et Ruff a déjà retiré l'import.
 
 </details>
 
