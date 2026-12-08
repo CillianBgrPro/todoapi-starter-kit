@@ -58,6 +58,8 @@ Sous chaque étape, un menu **Astuce** s'ouvre d'un clic si vous êtes bloqués.
 - **`uv` introuvable ?** Fermez puis rouvrez le terminal après l'installation de uv, ou utilisez la méthode sans uv.
 - **Windows refuse d'activer le `.venv` ?** Dans PowerShell : `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, puis relancez `.venv\Scripts\activate`.
 - **Choisir l'interpréteur :** Ctrl+Shift+P, « Python: Select Interpreter », puis celui dont le chemin contient `.venv`. Le nom s'affiche ensuite en bas à droite de VS Code.
+- **Ouvrez le dossier du projet lui-même** (File → Open Folder → `todoapi-starter-kit`), pas le dossier qui le contient : sinon VS Code ne trouve ni `.vscode/` (tâches, snippets, debug) ni le `.venv`.
+- **Sous WSL**, dézippez le kit directement dans WSL (`unzip`) plutôt que de le copier depuis Windows : la copie crée des fichiers `…:Zone.Identifier` inutiles.
 - **`ai-slop` absente de `git branch` ?** Vérifiez que vous êtes dans le dossier dézippé, celui qui contient le dossier caché `.git`.
 
 </details>

@@ -15,3 +15,6 @@ venv/
 
 # Cache local de Graphify
 graphify-out/cache/
+
+# Fichiers ajoutés par Windows lors d'une copie vers WSL
+*:Zone.Identifier
