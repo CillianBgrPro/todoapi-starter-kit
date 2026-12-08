@@ -127,14 +127,14 @@ Le README décrit 6 commandes à taper à la main avant chaque démo (section «
 <details>
 <summary>Astuce : la tâche VS Code et le hook</summary>
 
-- Ctrl+Shift+P → « Tasks: Configure Task » crée `.vscode/tasks.json`. Une tâche a un `label`, un `type` (`"shell"`) et une `command`.
+- Ctrl+Shift+P → « Tasks: Configure Task » crée `.vscode/tasks.json`. Une tâche a un `label` (son nom), un `type` (`"shell"`) et une `command` : **la commande à taper dans le terminal**, ici le chemin de votre script.
 - Pour la lancer : Ctrl+Shift+P → « Tasks: Run Task ». Pour lui donner un raccourci : Ctrl+Shift+P → « Preferences: Open Keyboard Shortcuts (JSON) », puis ajoutez :
 
   ```json
   { "key": "ctrl+alt+r", "command": "workbench.action.tasks.runTask", "args": "Reset dev" }
   ```
 
-  où `"Reset dev"` est le `label` de votre tâche.
+  où `"Reset dev"` est le `label` exact de votre tâche. Attention : `workbench.action.tasks.runTask` va dans `keybindings.json`, jamais dans `tasks.json`.
 - Le hook : un fichier `.git/hooks/pre-commit` (sans extension, rendu exécutable avec `chmod +x`) qui commence par `#!/bin/sh` et lance `ruff check .`. Si la commande échoue, le commit est refusé. Sous Windows, Git l'exécute aussi, via son propre shell.
 
 </details>
