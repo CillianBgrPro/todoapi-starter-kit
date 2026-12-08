@@ -1,0 +1,27 @@
+
+
+class {{ Name }}Create(BaseModel):
+{%- for field in fields %}
+    {% if field.required -%}
+    {{ field.name }}: str = Field(min_length=1, max_length=100)
+    {%- else -%}
+    {{ field.name }}: str | None = {{ '"%s"' % field.default if field.default else "None" }}
+    {%- endif %}
+{%- endfor %}
+
+
+class {{ Name }}Update(BaseModel):
+{%- for field in fields %}
+    {% if field.required -%}
+    {{ field.name }}: str | None = Field(default=None, min_length=1, max_length=100)
+    {%- else -%}
+    {{ field.name }}: str | None = None
+    {%- endif %}
+{%- endfor %}
+
+
+class {{ Name }}(BaseModel):
+    id: int
+{%- for field in fields %}
+    {{ field.name }}: str{{ "" if field.required else " | None" }}
+{%- endfor %}

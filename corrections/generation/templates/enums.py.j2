@@ -1,0 +1,13 @@
+"""Énumérations de l'application.
+
+Fichier généré par generate_enums.py à partir de data/enums.json : ne pas modifier à la main.
+"""
+
+from enum import StrEnum
+{% for enum_name, members in enums.items() %}
+
+class {{ enum_name }}(StrEnum):
+{%- for member in members %}
+    {{ member.name }} = "{{ member.value }}"  # {{ member.label }}
+{%- endfor %}
+{% endfor %}

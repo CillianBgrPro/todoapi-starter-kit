@@ -1,0 +1,22 @@
+def test_create_and_list_{{ plural }}(client):
+    client.post("/{{ plural }}", json={"name": "Bêta"})
+    client.post("/{{ plural }}", json={"name": "Alpha"})
+    names = [item["name"] for item in client.get("/{{ plural }}").json()]
+    assert names == ["Alpha", "Bêta"]
+
+
+def test_duplicate_{{ name }}_is_refused(client):
+    client.post("/{{ plural }}", json={"name": "Alpha"})
+    assert client.post("/{{ plural }}", json={"name": "Alpha"}).status_code == 409
+
+
+def test_update_{{ name }}(client):
+    item = client.post("/{{ plural }}", json={"name": "Alpha"}).json()
+    response = client.patch(f"/{{ plural }}/{item['id']}", json={"name": "Gamma"})
+    assert response.json()["name"] == "Gamma"
+
+
+def test_delete_{{ name }}(client):
+    item = client.post("/{{ plural }}", json={"name": "Alpha"}).json()
+    assert client.delete(f"/{{ plural }}/{item['id']}").status_code == 204
+    assert client.get(f"/{{ plural }}/{item['id']}").status_code == 404

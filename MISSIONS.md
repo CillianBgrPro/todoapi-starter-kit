@@ -2,7 +2,10 @@
 
 Cet après-midi, en binôme, vous appliquez sur ce Starter Kit tout ce qui a été montré le matin. Chaque étape se termine par une **vérification** : ne passez à la suivante que lorsqu'elle est réussie.
 
-Sous chaque étape, un menu **Astuce** s'ouvre d'un clic si vous êtes bloqués. Essayez d'abord sans : l'astuce donne une piste, pas la réponse.
+Sous chaque étape, deux menus s'ouvrent d'un clic si vous êtes bloqués :
+
+- **Astuce** : une piste, pas la réponse. Essayez d'abord sans.
+- **Correction** : la solution complète. Ouvrez-la seulement après l'astuce, et ne la recopiez pas sans la comprendre : le relecteur doit pouvoir expliquer chaque ligne commitée.
 
 > Pour lire ce fichier mis en forme dans VS Code : Ctrl+Shift+V (aperçu Markdown).
 
@@ -107,6 +110,60 @@ La fonction `calc` de `app/services/report.py` calcule les statistiques renvoyé
 
 </details>
 
+<details>
+<summary>Correction</summary>
+
+`app/services/report.py` une fois les trois étapes faites. Le comportement est identique : les 5 tests de `tests/test_report.py` passent sans modification, à part le nom `build_report` que F2 a changé tout seul (ainsi que dans `app/routers/stats.py`).
+
+```python
+"""Calcul du rapport de statistiques des tâches."""
+
+import datetime
+
+
+def count_priority(counts, task):
+    """Ajoute une tâche au compteur de sa priorité (priorité inconnue : low)."""
+    priority = task["priority"] if task["priority"] in counts else "low"
+    counts[priority] += 1
+
+
+def build_report(tasks, today=None):
+    """Statistiques des tâches ; today au format AAAA-MM-JJ (aujourd'hui par défaut)."""
+    if today is None:
+        today = datetime.date.today().isoformat()
+    done = in_progress = todo = overdue = 0
+    open_by_priority = {"low": 0, "medium": 0, "high": 0}
+    done_by_priority = {"low": 0, "medium": 0, "high": 0}
+    for task in tasks:
+        if task["status"] == "done":
+            done += 1
+            count_priority(done_by_priority, task)
+        else:
+            if task["status"] == "in_progress":
+                in_progress += 1
+            else:
+                todo += 1
+            count_priority(open_by_priority, task)
+            if task["due_date"] is not None and task["due_date"] < today:
+                overdue += 1
+    total = done + in_progress + todo
+    completion_rate = round(done * 100 / total, 1) if total > 0 else 0.0
+    return {
+        "total": total,
+        "done": done,
+        "in_progress": in_progress,
+        "todo": todo,
+        "completion_rate": completion_rate,
+        "open_by_priority": open_by_priority,
+        "done_by_priority": done_by_priority,
+        "overdue": overdue,
+    }
+```
+
+Les deux points à vérifier : `done_by_priority` pour les tâches terminées, `open_by_priority` pour les autres ; et le commentaire `# d : liste des tâches…` supprimé ou mis à jour.
+
+</details>
+
 ### Étape 2 · Un script pour la tâche manuelle (20 min, fin visée 14h20)
 
 Le README décrit 6 commandes à taper à la main avant chaque démo (section « Démarrer le projet »).
@@ -141,6 +198,84 @@ Le README décrit 6 commandes à taper à la main avant chaque démo (section «
 
 </details>
 
+<details>
+<summary>Correction</summary>
+
+**`scripts/reset_dev.sh`** (macOS, Linux, WSL, Git Bash), à rendre exécutable avec `chmod +x scripts/reset_dev.sh` :
+
+```bash
+#!/usr/bin/env bash
+# Réinitialise l'environnement de dev : base, données, lint, tests, serveur.
+# Usage : scripts/reset_dev.sh [--no-server]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+rm -f todo.db
+python -c "from app.db import init_db; init_db()"
+python -m app.seed
+ruff check .
+pytest -q
+
+if [[ "${1:-}" == "--no-server" ]]; then
+    exit 0
+fi
+exec uvicorn app.main:app --reload
+```
+
+**`scripts/reset_dev.ps1`** (Windows PowerShell) :
+
+```powershell
+param([switch]$NoServer)
+$ErrorActionPreference = 'Stop'
+Set-Location (Join-Path $PSScriptRoot '..')
+
+Remove-Item todo.db -ErrorAction Ignore
+python -c "from app.db import init_db; init_db()"; if ($LASTEXITCODE) { exit 1 }
+python -m app.seed;  if ($LASTEXITCODE) { exit 1 }
+ruff check .;        if ($LASTEXITCODE) { exit 1 }
+pytest -q;           if ($LASTEXITCODE) { exit 1 }
+if (-not $NoServer) { uvicorn app.main:app --reload }
+```
+
+`$ErrorActionPreference` n'arrête que les erreurs PowerShell : pour les programmes externes (python, ruff, pytest), il faut tester `$LASTEXITCODE` après chacun.
+
+**`.vscode/tasks.json`** :
+
+```jsonc
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "reset dev",
+            "type": "shell",
+            "command": "./scripts/reset_dev.sh --no-server",
+            "windows": { "command": ".\\scripts\\reset_dev.ps1 -NoServer" },
+            "problemMatcher": []
+        }
+    ]
+}
+```
+
+**Le raccourci**, dans `keybindings.json` (Ctrl+Shift+P → « Preferences: Open Keyboard Shortcuts (JSON) ») :
+
+```jsonc
+{ "key": "ctrl+alt+r", "command": "workbench.action.tasks.runTask", "args": "reset dev" }
+```
+
+**Bonus, le hook** : fichier `.git/hooks/pre-commit`, rendu exécutable avec `chmod +x .git/hooks/pre-commit` :
+
+```sh
+#!/bin/sh
+if ! ruff check .; then
+    echo "Lint en échec : commit refusé (essayez ruff check . --fix)."
+    exit 1
+fi
+```
+
+Pour tester : ajoutez un `import os` inutile dans un fichier, tentez un `git commit` : il doit être refusé.
+
+</details>
+
 ### Étape 3 · Snippets et génération (25 min, fin visée 14h45)
 
 - [ ] Créer 2 snippets : un test pytest et une route FastAPI, avec au moins 2 champs à remplir chacun (`.vscode/*.code-snippets`).
@@ -164,6 +299,48 @@ Le README décrit 6 commandes à taper à la main avant chaque démo (section «
 - Commencez par repérer tout ce que `tags` touche : `app/routers/tags.py`, les schémas `Tag…` dans `app/schemas.py`, la table dans `app/db.py`, le routeur branché dans `app/main.py`, `tests/test_tags.py`.
 - Un générateur Jinja2 tient en quelques lignes : un template où `tag` devient `{{ name }}` et `tags` devient `{{ plural }}`, et un script qui fait `Template(texte).render(name="project", plural="projects")` puis écrit le fichier.
 - Générez d'abord le routeur seul et lancez les tests, puis ajoutez les autres fichiers un par un.
+
+</details>
+
+<details>
+<summary>Correction</summary>
+
+**`.vscode/todoapi.code-snippets`** : `ttest` puis Tab crée un test de route, `troute` une route FastAPI. Tab passe d'un champ au suivant, et `get,post,patch,delete` se choisit dans une liste.
+
+```jsonc
+{
+  "Test de route pytest": {
+    "scope": "python",
+    "prefix": "ttest",
+    "body": [
+      "def test_${1:description}(client):",
+      "    response = client.${2|get,post,patch,delete|}(\"/${3:tasks}\")",
+      "    assert response.status_code == ${4:200}",
+      "    $0"
+    ]
+  },
+  "Route FastAPI": {
+    "scope": "python",
+    "prefix": "troute",
+    "body": [
+      "@router.${1|get,post,patch,delete|}(\"${2:/}\", response_model=${3:Task})",
+      "def ${4:nom_de_la_route}(conn: sqlite3.Connection = Depends(get_conn)):",
+      "    \"\"\"${5:Description de la route.}\"\"\"",
+      "    $0"
+    ]
+  }
+}
+```
+
+**Le générateur** : une solution complète en Jinja2 est fournie dans `corrections/generation/`. Le script `generate_entity.py` remplit les templates de `corrections/generation/templates/` (routeur, schémas, tests), ajoute la table dans `app/db.py` et branche le routeur dans `app/main.py`. Depuis la racine du projet :
+
+```bash
+python corrections/generation/generate_entity.py project projects Projet "name:required" "description" "color=#888888"
+ruff format .
+pytest -q        # 28 passed : les 4 nouveaux tests de projects
+```
+
+Ouvrez `corrections/generation/templates/router.py.j2` à côté de `app/routers/tags.py` : c'est le même code, où `tag` est devenu `{{ name }}` et `tags` `{{ plural }}`.
 
 </details>
 
@@ -214,6 +391,75 @@ Pour chaque bug, dans l'ordre :
 
 </details>
 
+<details>
+<summary>Correction : bug A</summary>
+
+**Cause.** `parse_due_date` dans `app/utils.py` n'accepte que le format français `%d/%m/%Y`. Avec `2026-03-15`, `strptime` lève une `ValueError`… que le `except ValueError: return None` avale en silence : la date disparaît sans erreur.
+
+**Correction**, dans `app/utils.py` : accepter les deux formats, et ne plus cacher une date invalide.
+
+```python
+def parse_due_date(value: str | None) -> str | None:
+    """Convertit une date d'échéance saisie en date ISO (AAAA-MM-JJ)."""
+    if not value:
+        return None
+    for date_format in ("%Y-%m-%d", "%d/%m/%Y"):
+        try:
+            return datetime.strptime(value, date_format).date().isoformat()
+        except ValueError:
+            continue
+    raise ValueError(f"Date d'échéance invalide : {value!r}")
+```
+
+Pour qu'une date invalide renvoie une erreur 422 plutôt qu'une erreur 500, ajoutez dans `app/routers/tasks.py` (`HTTPException` y est déjà importé) :
+
+```python
+def due_date_or_422(value: str | None) -> str | None:
+    try:
+        return parse_due_date(value)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+```
+
+puis remplacez les deux appels `parse_due_date(...)` de `create_task` et `update_task` par `due_date_or_422(...)`.
+
+**Test**, dans `tests/test_tasks.py` :
+
+```python
+def test_create_task_with_iso_date(client):
+    task = create(client, due_date="2026-03-15")
+    assert task["due_date"] == "2026-03-15"
+```
+
+</details>
+
+<details>
+<summary>Correction : bug B</summary>
+
+**Cause.** `build_task` dans `app/routers/tasks.py` est déclarée avec `tags=[]`. En Python, la valeur par défaut d'un argument est créée **une seule fois**, à la définition de la fonction : chaque appel ajoute ses tags dans la même liste, partagée par toutes les tâches et toutes les requêtes. Le logpoint le montre : le compteur ne repart jamais de zéro.
+
+**Correction** : retirer l'argument et créer la liste dans le corps de la fonction.
+
+```python
+def build_task(conn: sqlite3.Connection, row: sqlite3.Row) -> dict:
+    """Construit la représentation API d'une tâche, avec ses tags."""
+    tags = []
+    for tag_row in conn.execute(
+        ...
+```
+
+**Test**, dans `tests/test_tasks.py` :
+
+```python
+def test_tags_do_not_leak_between_tasks(client):
+    first = create(client, tags=["urgent"])
+    create(client, tags=["cours"])
+    client.get("/tasks")
+    assert client.get(f"/tasks/{first['id']}").json()["tags"] == ["urgent"]
+```
+
+</details>
+
 ---
 
 ## 15h30 · Mission 3 : travailler proprement avec un agent (1h)
@@ -234,6 +480,56 @@ L'assistant est autorisé à partir de maintenant. Le relecteur garde la main su
 - `AGENTS.md` : chaque `TODO` attend une ligne courte et concrète. Reprenez les commandes exactes de votre script de la mission 1.
 - Le faux secret : Ctrl+Shift+F, cherchez `password`, `secret` ou `token` dans `app/`. Un secret n'a rien à faire comme valeur par défaut dans le code : il se lit depuis l'environnement.
 - `.env` : une ligne dans `.gitignore` suffit. `git check-ignore .env` vérifie la règle même si le fichier n'existe pas encore.
+
+</details>
+
+<details>
+<summary>Correction</summary>
+
+**Exemple d'`AGENTS.md` complété** (à adapter à vos scripts) :
+
+```markdown
+# AGENTS.md — règles pour les agents de code
+
+## Projet
+API de gestion de tâches en Python 3.11 / FastAPI, base SQLite.
+
+## Commandes
+- Installer : uv pip install -r requirements-dev.txt
+- Réinitialiser et tester : ./scripts/reset_dev.sh --no-server
+- Lancer les tests : pytest -q
+- Vérifier le style : ruff check . && ruff format --check .
+- Démarrer le serveur : uvicorn app.main:app --reload
+
+## Conventions
+- Code et noms en anglais, messages et commentaires en français.
+- Routes dans app/routers/, schémas dans app/schemas.py, un test par route dans tests/.
+
+## Avant d'écrire du code
+- Réutiliser l'existant, en particulier app/utils.py (paginate, normalize_text, parse_due_date).
+- Aucune nouvelle dépendance sans demande explicite.
+
+## Interdits
+- Ne jamais lire ni modifier .env.
+- Ne jamais modifier un test existant pour le faire passer.
+
+## Vérification
+- Avant de dire que c'est terminé : pytest -q et ruff check . passent.
+```
+
+**Le faux secret** est dans `app/config.py` : le mot de passe SMTP `"Coda-Smtp-2026!"` sert de valeur par défaut. Il suffit de le retirer, la valeur viendra de l'environnement :
+
+```python
+    smtp_password: str = os.getenv("NOTIFY_SMTP_PASSWORD", "")
+```
+
+Un vrai secret commité doit en plus être changé : il reste lisible dans l'historique Git.
+
+**`.env`** : ajoutez cette ligne à `.gitignore`, puis vérifiez avec `git check-ignore .env` :
+
+```gitignore
+.env
+```
 
 </details>
 
@@ -258,6 +554,59 @@ git diff main...ai-slop
 
 </details>
 
+<details>
+<summary>Correction</summary>
+
+Les trois problèmes du commit de `ai-slop` :
+
+1. **Dépendance inutile** : `pandas` est ajouté à `requirements.txt` pour écrire un CSV, alors que le module `csv` de la bibliothèque standard le fait très bien.
+2. **Bug de pagination** : `start = page * size`. Dans le reste de l'API, la première page est la page 1 : ici, la page 1 saute les `size` premières tâches (avec `size=10`, elle commence à la tâche 11). La fonction `paginate` de `app/utils.py` fait déjà le bon calcul.
+3. **Bug de filtre** : `SELECT * FROM tasks` sans `WHERE deleted = 0`. L'export contient les tâches supprimées (50 lignes au lieu de 44 avec les données de démo).
+
+Et en bonus : des commentaires qui paraphrasent le code, et un test qui ne vérifie que le code HTTP, donc qui passe même avec un export faux.
+
+Une version corrigée de `app/routers/export.py`, sans dépendance :
+
+```python
+"""Export des tâches au format CSV."""
+
+import csv
+import io
+import sqlite3
+
+from fastapi import APIRouter, Depends, Query
+from fastapi.responses import Response
+
+from app.db import get_conn
+from app.utils import paginate
+
+router = APIRouter(tags=["export"])
+
+COLUMNS = ["id", "title", "description", "status", "priority", "due_date", "created_at"]
+
+
+@router.get("/export")
+def export_tasks(
+    page: int = Query(1, ge=1),
+    size: int = Query(50, ge=1, le=100),
+    conn: sqlite3.Connection = Depends(get_conn),
+):
+    """Exporte une page de tâches non supprimées au format CSV."""
+    rows = conn.execute("SELECT * FROM tasks WHERE deleted = 0 ORDER BY id").fetchall()
+    tasks = paginate([dict(row) for row in rows], page, size)["items"]
+    output = io.StringIO()
+    writer = csv.DictWriter(output, fieldnames=COLUMNS, extrasaction="ignore")
+    writer.writeheader()
+    writer.writerows(tasks)
+    return Response(
+        content=output.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": f"attachment; filename=tasks_page_{page}.csv"},
+    )
+```
+
+</details>
+
 ### Étape 3 · Le bug 4, en 4 phases (15 min, fin visée 16h10)
 
 Symptôme : `GET /stats` ne compte pas le même nombre de tâches que `GET /tasks`.
@@ -274,6 +623,36 @@ Symptôme : `GET /stats` ne compte pas le même nombre de tâches que `GET /task
 - `graphify explain "get_stats"` liste les deux fonctions dont dépend la route. L'une est déjà couverte par des tests verts : la cause est probablement dans l'autre.
 - Comparez avec `GET /tasks` : quel filtre la liste applique-t-elle que les statistiques n'appliquent pas ?
 - Si l'agent propose un correctif dès sa première réponse, demandez-lui d'abord la phase 1 : reproduire et localiser la cause.
+
+</details>
+
+<details>
+<summary>Correction</summary>
+
+**Phase 1, trouver la cause.** `graphify explain "get_stats"` montre que la route dépend de deux fonctions : `calc` (devenue `build_report` en mission 1) et `all_tasks`. `calc` est couverte par des tests verts : elle calcule juste à partir de ce qu'on lui donne. Le problème est donc dans ce qu'on lui donne : `all_tasks` dans `app/db.py` lit **toutes** les tâches, y compris les supprimées, alors que `GET /tasks` filtre `deleted = 0`. Avec les données de démo : 50 tâches dans `/stats`, 44 dans `/tasks`.
+
+Le symptôme apparaît dans une route, mais la cause est dans la couche d'accès aux données : c'est pour ça que corriger la route aurait été une erreur.
+
+**Correction**, dans `app/db.py` :
+
+```python
+def all_tasks(conn: sqlite3.Connection) -> list[dict]:
+    """Toutes les tâches non supprimées, pour les statistiques et les exports."""
+    return [dict(row) for row in conn.execute("SELECT * FROM tasks WHERE deleted = 0 ORDER BY id")]
+```
+
+**Test**, par exemple dans un nouveau fichier `tests/test_stats.py` :
+
+```python
+def test_stats_ignore_deleted_tasks(client):
+    kept = client.post("/tasks", json={"title": "Gardée"}).json()
+    removed = client.post("/tasks", json={"title": "Supprimée"}).json()
+    client.patch(f"/tasks/{kept['id']}", json={"status": "done"})
+    client.delete(f"/tasks/{removed['id']}")
+    stats = client.get("/stats").json()
+    assert stats["total"] == 1
+    assert stats["completion_rate"] == 100.0
+```
 
 </details>
 
@@ -294,6 +673,67 @@ Demande : ajouter à `GET /tasks` un filtre `priority` et un tri `sort=due_date`
 - Questions à trancher dans la spec : filtre et tri s'appliquent-ils avant ou après la pagination ? Où vont les tâches sans date d'échéance dans le tri ? Que renvoie une priorité inconnue ?
 - `list_tasks` a déjà un filtre `status` : le nouveau filtre doit lui ressembler. Si l'agent réécrit la pagination au lieu de réutiliser `paginate`, refusez le diff.
 - Les tâches supprimées doivent rester exclues : ajoutez ce cas à vos tests.
+
+</details>
+
+<details>
+<summary>Correction</summary>
+
+Une spec possible : le filtre et le tri s'appliquent **avant** la pagination, les tâches sans date d'échéance vont **à la fin** du tri, une priorité inconnue renvoie une erreur 422 (FastAPI le fait tout seul grâce à l'énumération `Priority`), et les tâches supprimées restent exclues.
+
+Les changements dans `app/routers/tasks.py` :
+
+```python
+from typing import Literal                         # nouvel import, avec les autres
+
+from app.enums import Priority, Status             # Priority ajouté
+
+
+@router.get("", response_model=TaskPage)
+def list_tasks(
+    q: str | None = None,
+    status: Status | None = None,
+    priority: Priority | None = None,              # nouveau
+    sort: Literal["id", "due_date"] = "id",        # nouveau
+    page: int = Query(1, ge=1),
+    size: int = Query(20, ge=1, le=100),
+    conn: sqlite3.Connection = Depends(get_conn),
+):
+    """Liste les tâches, avec recherche, filtres par statut et priorité, et tri."""
+    rows = conn.execute("SELECT * FROM tasks WHERE deleted = 0 ORDER BY id").fetchall()
+    tasks = []
+    for row in rows:
+        if status and row["status"] != status:
+            continue
+        if priority and row["priority"] != priority:   # nouveau
+            continue
+        if q and normalize_text(q) not in row["title"].lower():
+            continue
+        tasks.append(build_task(conn, row))
+    if sort == "due_date":                             # nouveau : sans date en dernier
+        tasks.sort(key=lambda task: (task["due_date"] is None, task["due_date"] or ""))
+    return paginate(tasks, page, size)                 # paginate réutilisée
+```
+
+Les tests, dans `tests/test_tasks.py` :
+
+```python
+def test_filter_by_priority(client):
+    create(client, title="Urgente", priority="high")
+    create(client, title="Normale", priority="medium")
+    page = client.get("/tasks", params={"priority": "high"}).json()
+    assert [task["title"] for task in page["items"]] == ["Urgente"]
+
+
+def test_sort_by_due_date_puts_tasks_without_date_last(client):
+    create(client, title="Sans date")
+    create(client, title="Plus tard", due_date="01/06/2026")
+    create(client, title="Bientôt", due_date="10/01/2026")
+    page = client.get("/tasks", params={"sort": "due_date"}).json()
+    assert [task["title"] for task in page["items"]] == ["Bientôt", "Plus tard", "Sans date"]
+```
+
+Dans la relecture, le relecteur vérifie surtout trois choses : aucune ligne ajoutée dans `requirements.txt`, `paginate` réutilisée plutôt que réécrite, et le filtre `deleted = 0` toujours présent.
 
 </details>
 

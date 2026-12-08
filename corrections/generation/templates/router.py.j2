@@ -1,0 +1,68 @@
+"""Routes de gestion des {{ plural }}."""
+
+import sqlite3
+
+from fastapi import APIRouter, Depends, HTTPException
+
+from app.db import get_conn
+from app.schemas import {{ Name }}, {{ Name }}Create, {{ Name }}Update
+
+router = APIRouter(prefix="/{{ plural }}", tags=["{{ plural }}"])
+
+FIELDS = [{% for field in fields %}"{{ field.name }}"{{ ", " if not loop.last }}{% endfor %}]
+
+
+def get_{{ name }}_row(conn: sqlite3.Connection, {{ name }}_id: int) -> sqlite3.Row:
+    row = conn.execute("SELECT * FROM {{ plural }} WHERE id = ?", ({{ name }}_id,)).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="{{ label }} introuvable")
+    return row
+
+
+def {{ name }}_to_dict(row: sqlite3.Row) -> dict:
+    return {"id": row["id"], **{field: row[field] for field in FIELDS}}
+
+
+@router.get("", response_model=list[{{ Name }}])
+def list_{{ plural }}(conn: sqlite3.Connection = Depends(get_conn)):
+    rows = conn.execute("SELECT * FROM {{ plural }} ORDER BY name").fetchall()
+    return [{{ name }}_to_dict(row) for row in rows]
+
+
+@router.get("/{% raw %}{{% endraw %}{{ name }}_id{% raw %}}{% endraw %}", response_model={{ Name }})
+def get_{{ name }}({{ name }}_id: int, conn: sqlite3.Connection = Depends(get_conn)):
+    return {{ name }}_to_dict(get_{{ name }}_row(conn, {{ name }}_id))
+
+
+@router.post("", response_model={{ Name }}, status_code=201)
+def create_{{ name }}(payload: {{ Name }}Create, conn: sqlite3.Connection = Depends(get_conn)):
+    existing = conn.execute(
+        "SELECT id FROM {{ plural }} WHERE name = ?", (payload.name,)
+    ).fetchone()
+    if existing is not None:
+        raise HTTPException(status_code=409, detail="Ce nom existe déjà")
+    values = payload.model_dump()
+    cursor = conn.execute(
+        f"INSERT INTO {{ plural }} ({', '.join(FIELDS)}) VALUES ({', '.join('?' for _ in FIELDS)})",
+        [values[field] for field in FIELDS],
+    )
+    conn.commit()
+    return {{ name }}_to_dict(get_{{ name }}_row(conn, cursor.lastrowid))
+
+
+@router.patch("/{% raw %}{{% endraw %}{{ name }}_id{% raw %}}{% endraw %}", response_model={{ Name }})
+def update_{{ name }}(
+    {{ name }}_id: int, payload: {{ Name }}Update, conn: sqlite3.Connection = Depends(get_conn)
+):
+    get_{{ name }}_row(conn, {{ name }}_id)
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        conn.execute(f"UPDATE {{ plural }} SET {field} = ? WHERE id = ?", (value, {{ name }}_id))
+    conn.commit()
+    return {{ name }}_to_dict(get_{{ name }}_row(conn, {{ name }}_id))
+
+
+@router.delete("/{% raw %}{{% endraw %}{{ name }}_id{% raw %}}{% endraw %}", status_code=204)
+def delete_{{ name }}({{ name }}_id: int, conn: sqlite3.Connection = Depends(get_conn)):
+    get_{{ name }}_row(conn, {{ name }}_id)
+    conn.execute("DELETE FROM {{ plural }} WHERE id = ?", ({{ name }}_id,))
+    conn.commit()
