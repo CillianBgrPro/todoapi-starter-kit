@@ -308,6 +308,9 @@ Pour tester : ajoutez un `import os` inutile dans un fichier, tentez un `git com
 - Ctrl+Shift+P → « Snippets: Configure Snippets » → « Nouveau fichier de snippets pour le dossier… » crée le fichier dans `.vscode/`.
 - Un snippet a un `prefix` (ce que vous tapez), un `body` (les lignes) et des champs `${1:nom}`, `${2:valeur}` que Tab fait parcourir. `$0` place le curseur final.
 - Partez d'un test existant de `tests/test_tags.py` : copiez-le dans `body`, puis remplacez ce qui change par des champs.
+- **Le snippet ne se déclenche pas ?** Testez d'abord Ctrl+Shift+P → « Snippets: Insert Snippet » :
+  - s'il n'apparaît pas dans la liste, VS Code ne voit pas le fichier : il doit être dans `.vscode/` à la racine du dossier ouvert, avec l'extension exacte `.code-snippets`, et le fichier en cours doit être en mode Python (en bas à droite) ;
+  - s'il apparaît, c'est le déclenchement : tapez le préfixe puis choisissez le snippet dans la liste de suggestions (Entrée), ou ouvrez la liste avec Ctrl+Espace. Le réglage `"editor.tabCompletion": "on"` du projet permet aussi préfixe + Tab.
 
 </details>
 

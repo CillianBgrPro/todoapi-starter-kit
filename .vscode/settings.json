@@ -1,0 +1,4 @@
+{
+    // Taper le préfixe d'un snippet (ex. ttest) puis Tab l'insère directement.
+    "editor.tabCompletion": "on"
+}
