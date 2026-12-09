@@ -3,6 +3,7 @@
 API de gestion de tâches en Python / FastAPI, utilisée comme fil rouge de la journée « Trucs et astuces de productivité » (CODA Orléans, Bachelor Informatique B2).
 
 Les consignes de l'après-midi sont dans [MISSIONS.md](MISSIONS.md) (dans VS Code : Ctrl+Shift+V pour l'aperçu).
+Les raccourcis clavier utiles sont rassemblés dans [RACCOURCIS.md](RACCOURCIS.md).
 
 ## Installation
 

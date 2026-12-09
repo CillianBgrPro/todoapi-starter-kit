@@ -71,6 +71,8 @@ Sous chaque étape, deux menus s'ouvrent d'un clic si vous êtes bloqués :
 
 ## 13h45 · Mission 1 : booster son IDE (1h, sans IA)
 
+Gardez [RACCOURCIS.md](RACCOURCIS.md) ouvert dans un onglet à côté (Ctrl+K V pour l'aperçu à côté) : tous les raccourcis de cette mission y sont.
+
 ### Étape 1 · Refactoring sans souris (15 min, fin visée 14h00)
 
 La fonction `calc` de `app/services/report.py` calcule les statistiques renvoyées par `GET /stats`. Elle fonctionne (ses 5 tests sont verts), mais elle est difficile à lire : des variables nommées `d`, `x`, `n`, `n1`, `n2`, `p`, `p2`, `o`, `r`, et deux blocs `if/elif/else` presque identiques qui comptent les tâches par priorité. Objectif : la rendre lisible sans changer son comportement, et sans toucher la souris.
