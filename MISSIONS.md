@@ -676,7 +676,7 @@ git diff main...ai-slop
 ```
 
 - [ ] Trouver les 2 bugs et la dépendance inutile ; utilisez aussi la vue diff de VS Code.
-- [ ] Les noter dans `AI_LOG.md`, puis voter sur Wooclap.
+- [ ] Les noter dans `AI_LOG.md`, puis voter sur Slido.
 
 <details>
 <summary>Astuce</summary>
@@ -909,6 +909,6 @@ Quelques idées :
   4. Le test vérifié : son nom, vu rouge puis vert
   5. Ce que nous saurions expliquer sans l'IA
 - [ ] Commiter. Il n'y a rien à rendre : le travail reste sur votre machine.
-- [ ] Chacun note son plan personnel sur Wooclap : 3 raccourcis, 1 snippet ou script, 1 habitude d'organisation à tester cette semaine.
+- [ ] Chacun note son plan personnel sur Slido : 3 raccourcis, 1 snippet ou script, 1 habitude d'organisation à tester cette semaine.
 
 Pendant ses passages, le formateur choisit 2 diffs pour un Code Roast bienveillant : pouvait-on faire plus simple ?
