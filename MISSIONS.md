@@ -298,37 +298,61 @@ Pour tester : ajoutez un `import os` inutile dans un fichier, tentez un `git com
 
 ### Étape 3 · Snippets et génération (25 min, fin visée 14h45)
 
-- [ ] Créer 2 snippets : un test pytest et une route FastAPI, avec au moins 2 champs à remplir chacun (`.vscode/*.code-snippets`).
-- [ ] Générer l'entité `projects` (nom, description, couleur) sur le modèle de `tags` : routeur, schémas, table et tests. Au choix : un script Jinja2 ou un template Copier. Le README le signale dans « Dette connue ».
-- [ ] Commiter les snippets et le template, pas seulement le code généré.
+Deux façons d'arrêter de retaper le même code :
 
-**Vérification.** Chaque snippet se déplie avec son préfixe. `pytest -q` passe avec les nouveaux tests de `projects`, et `GET /projects` répond dans http://127.0.0.1:8000/docs.
+- un **snippet** écrit un petit bloc pendant que vous tapez : un mot-clé, Tab, et le bloc apparaît avec des trous à remplir ;
+- un **générateur** écrit des fichiers entiers d'un coup, à partir d'un modèle à trous (un template Jinja2) et de quelques valeurs. C'est le publipostage de Word appliqué au code.
+
+#### Partie A · Deux snippets (10 min, fin visée 14h30)
+
+- [ ] **Créer le fichier.** Ctrl+Shift+P → « Snippets: Configure Snippets » → « New Snippets file for 'todoapi-starter-kit'… » (en français : « Nouveau fichier d'extraits de code pour… ») → nommez-le `todoapi`. VS Code crée `.vscode/todoapi.code-snippets`.
+- [ ] **Coller le premier snippet.** Remplacez tout le contenu du fichier par :
+
+  ```jsonc
+  {
+    "Test de route pytest": {
+      "scope": "python",
+      "prefix": "ttest",
+      "body": [
+        "def test_${1:description}(client):",
+        "    response = client.${2|get,post,patch,delete|}(\"/${3:tasks}\")",
+        "    assert response.status_code == ${4:200}",
+        "    $0"
+      ]
+    }
+  }
+  ```
+
+  Lisez-le avant d'enregistrer : `prefix` est le mot-clé à taper, `body` les lignes à écrire, `${1:description}` le premier trou (avec son texte par défaut), `${2|get,post,patch,delete|}` un trou à choisir dans une liste, `$0` la position finale du curseur. Les `\"` sont des guillemets à l'intérieur d'une chaîne JSON.
+- [ ] **Tester.** Tout en bas de `tests/test_tags.py`, tapez `ttest` puis Tab. Remplissez le premier trou, Tab pour passer au suivant, et ainsi de suite.
+- [ ] **Écrire le second snippet vous-même** : `troute`, qui écrit une route FastAPI. Ajoutez une virgule après l'accolade qui ferme `"Test de route pytest"`, puis une entrée sur le même modèle. Le résultat à obtenir, une fois déplié :
+
+  ```python
+  @router.get("/", response_model=Task)
+  def nom_de_la_route(conn: sqlite3.Connection = Depends(get_conn)):
+      """Description de la route."""
+  ```
+
+  Cinq trous : la méthode (`get`, `post`, `patch`, `delete`), le chemin, le modèle de réponse, le nom de la fonction et la description.
+
+**Vérification.** `ttest` et `troute` se déplient avec Tab, et Tab fait passer de trou en trou. Supprimez ensuite les tests d'essai ajoutés dans `tests/test_tags.py`.
 
 <details>
 <summary>Astuce : les snippets</summary>
 
-- Ctrl+Shift+P → « Snippets: Configure Snippets » → « Nouveau fichier de snippets pour le dossier… » crée le fichier dans `.vscode/`.
-- Un snippet a un `prefix` (ce que vous tapez), un `body` (les lignes) et des champs `${1:nom}`, `${2:valeur}` que Tab fait parcourir. `$0` place le curseur final.
-- Partez d'un test existant de `tests/test_tags.py` : copiez-le dans `body`, puis remplacez ce qui change par des champs.
 - **Le snippet ne se déclenche pas ?** Testez d'abord Ctrl+Shift+P → « Snippets: Insert Snippet » :
   - s'il n'apparaît pas dans la liste, VS Code ne voit pas le fichier : il doit être dans `.vscode/` à la racine du dossier ouvert, avec l'extension exacte `.code-snippets`, et le fichier en cours doit être en mode Python (en bas à droite) ;
-  - s'il apparaît, c'est le déclenchement : tapez le préfixe puis choisissez le snippet dans la liste de suggestions (Entrée), ou ouvrez la liste avec Ctrl+Espace. Le réglage `"editor.tabCompletion": "on"` du projet permet aussi préfixe + Tab.
+  - s'il apparaît, c'est le déclenchement : choisissez-le dans la liste de suggestions (Entrée), ou ouvrez la liste avec Ctrl+Espace. Le réglage `"editor.tabCompletion": "on"` du projet permet aussi préfixe + Tab.
+- **VS Code souligne le fichier en rouge ?** C'est presque toujours une virgule : une virgule entre deux entrées, entre deux lignes de `body`, mais jamais après la dernière.
+- **La docstring de `troute`** contient trois guillemets : dans une chaîne JSON, chacun s'écrit `\"`, soit `\"\"\"`.
+- Les trous se numérotent dans l'ordre où Tab doit les parcourir : `${1:…}`, `${2:…}`, etc.
 
 </details>
 
 <details>
-<summary>Astuce : générer l'entité</summary>
+<summary>Correction : les snippets</summary>
 
-- Commencez par repérer tout ce que `tags` touche : `app/routers/tags.py`, les schémas `Tag…` dans `app/schemas.py`, la table dans `app/db.py`, le routeur branché dans `app/main.py`, `tests/test_tags.py`.
-- Un générateur Jinja2 tient en quelques lignes : un template où `tag` devient `{{ name }}` et `tags` devient `{{ plural }}`, et un script qui fait `Template(texte).render(name="project", plural="projects")` puis écrit le fichier.
-- Générez d'abord le routeur seul et lancez les tests, puis ajoutez les autres fichiers un par un.
-
-</details>
-
-<details>
-<summary>Correction</summary>
-
-**`.vscode/todoapi.code-snippets`** : `ttest` puis Tab crée un test de route, `troute` une route FastAPI. Tab passe d'un champ au suivant, et `get,post,patch,delete` se choisit dans une liste.
+Le fichier `.vscode/todoapi.code-snippets` complet :
 
 ```jsonc
 {
@@ -355,15 +379,102 @@ Pour tester : ajoutez un `import os` inutile dans un fichier, tentez un `git com
 }
 ```
 
-**Le générateur** : une solution complète en Jinja2 est fournie dans `corrections/generation/`. Le script `generate_entity.py` remplit les templates de `corrections/generation/templates/` (routeur, schémas, tests), ajoute la table dans `app/db.py` et branche le routeur dans `app/main.py`. Depuis la racine du projet :
+</details>
 
-```bash
-python corrections/generation/generate_entity.py project projects Projet "name:required" "description" "color=#888888"
-ruff format .
-pytest -q        # 28 passed : les 4 nouveaux tests de projects
+#### Partie B · Un générateur Jinja2 (15 min, fin visée 14h45)
+
+Objectif : créer l'entité `projects` (un nom et une couleur, comme `tags`) avec une seule commande. Le générateur est fourni à moitié écrit dans le dossier `generation/` :
+
+| Fichier | État |
+| --- | --- |
+| `generation/templates/router.py.j2` | Fourni : le routeur de `tags`, où `tag` est devenu `{{ name }}`, `tags` `{{ plural }}` et `Tag` `{{ Name }}` |
+| `generation/templates/test.py.j2` | Fourni : les tests de `tags`, transformés de la même façon |
+| `generation/templates/table.sql.j2` | Fourni : la création de la table SQL |
+| `generation/templates/schemas.py.j2` | **À créer** |
+| `generation/generate.py` | **À compléter** : deux `TODO` |
+
+- [ ] **Lire un template.** Ouvrez `generation/templates/router.py.j2` et, à côté (Ctrl+\), `app/routers/tags.py`. Repérez les trous `{{ name }}`, `{{ plural }}` et `{{ Name }}` : c'est le même code, avec des trous à la place du mot « tag ».
+- [ ] **Essayer Jinja2 en 30 secondes**, dans le terminal :
+
+  ```bash
+  python -c "from jinja2 import Template; print(Template('Bonjour {{ prenom }} !').render(prenom='Ada'))"
+  ```
+
+  `Template(...)` prépare le modèle, `.render(prenom='Ada')` remplit le trou `{{ prenom }}`. C'est tout Jinja2.
+- [ ] **Créer `generation/templates/schemas.py.j2`.** Copiez les trois classes `TagCreate`, `TagUpdate` et `Tag` de `app/schemas.py` dans ce nouveau fichier, en laissant deux lignes vides tout en haut (le contenu sera ajouté à la fin de `app/schemas.py`). Puis Ctrl+H, activez « Respecter la casse » (Alt+C), et remplacez `Tag` par `{{ Name }}` (Remplacer tout).
+- [ ] **Compléter le `TODO 1`** dans `generation/generate.py` : la fonction `render` doit renvoyer `text` rempli avec le dictionnaire `values`. C'est la même ligne que votre essai, avec `**values` à la place de `prenom='Ada'`.
+- [ ] **Compléter le `TODO 2`** : écrire le contenu `tests` dans `tests/test_{plural}.py`, en vous inspirant de la ligne juste au-dessus.
+- [ ] **Lancer le générateur**, depuis la racine du projet :
+
+  ```bash
+  python generation/generate.py project projects Project
+  ruff format .
+  pytest -q
+  ```
+
+- [ ] **Commiter** les templates et le script, pas seulement le code généré.
+
+**Vérification.** Le script affiche 2 fichiers créés et 3 modifiés, `pytest -q` affiche **28 passed** (les 4 nouveaux tests de `projects`), et `GET /projects` répond dans http://127.0.0.1:8000/docs.
+
+<details>
+<summary>Astuce : le générateur</summary>
+
+- **`**values`** déplie un dictionnaire en arguments nommés : `render(**{"name": "project", "plural": "projects"})` revient à écrire `render(name="project", plural="projects")`.
+- **« Template manquant »** : le fichier `schemas.py.j2` n'existe pas, est mal nommé, ou n'est pas dans `generation/templates/`.
+- **`NotImplementedError: TODO 1`** : la ligne `raise NotImplementedError(...)` est encore là. Remplacez-la par votre `return`.
+- **Erreur Jinja2 `expected token…`** : une accolade de trop colle à un `{{`. Jinja2 lit `{{` et `}}` comme les bords d'un trou, et il confond les accolades Python ou FastAPI avec les siennes. C'est pour ça que le routeur utilise `{{ id_path }}` : le script fabrique `{project_id}` lui-même.
+- **« … existe déjà »** : le script n'écrase jamais un fichier. Pour recommencer à zéro, supprimez ce qu'il a généré : `git restore app && git clean -fd app tests` (vos templates, dans `generation/`, ne sont pas touchés ; les fichiers non commités de `app/` et `tests/` le sont).
+
+</details>
+
+<details>
+<summary>Correction : le générateur</summary>
+
+**`generation/templates/schemas.py.j2`** (avec les deux lignes vides au début) :
+
+```python
+
+
+class {{ Name }}Create(BaseModel):
+    name: str = Field(min_length=1, max_length=50)
+    color: str = "#888888"
+
+
+class {{ Name }}Update(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=50)
+    color: str | None = None
+
+
+class {{ Name }}(BaseModel):
+    id: int
+    name: str
+    color: str
 ```
 
-Ouvrez `corrections/generation/templates/router.py.j2` à côté de `app/routers/tags.py` : c'est le même code, où `tag` est devenu `{{ name }}` et `tags` `{{ plural }}`.
+**`TODO 1`**, dans `render` :
+
+```python
+    return Template(text).render(**values)
+```
+
+**`TODO 2`**, dans `main`, sous la ligne qui écrit le routeur :
+
+```python
+    write_new_file(ROOT / "tests" / f"test_{plural}.py", tests)
+```
+
+Le générateur affiche alors :
+
+```text
+créé    : app/routers/projects.py
+créé    : tests/test_projects.py
+modifié : app/schemas.py
+modifié : app/db.py
+modifié : app/main.py
+Terminé. Lancez maintenant : ruff format . && pytest -q
+```
+
+Pour aller plus loin, `corrections/generation/` contient un générateur plus complet, qui accepte des champs différents de ceux de `tags` (par exemple une description).
 
 </details>
 

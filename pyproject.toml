@@ -11,6 +11,12 @@ pythonpath = ["."]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+# Les blocs de code des fichiers Markdown (MISSIONS.md, RACCOURCIS.md) ne sont pas du code du projet.
+extend-exclude = ["*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# Squelette à compléter en mission 1 : les TODO laissent un import et des variables inutilisés.
+"generation/generate.py" = ["F401", "F841"]
