@@ -746,7 +746,14 @@ def export_tasks(
 Symptôme : `GET /stats` ne compte pas le même nombre de tâches que `GET /tasks`.
 
 - [ ] Installer Superpowers dans votre assistant (Claude Code : `/plugin install superpowers@claude-plugins-official` ; autres assistants : voir le [README de Superpowers](https://github.com/obra/superpowers)).
-- [ ] Installer Graphify (`uv tool install graphifyy`) et interroger la carte déjà prête : `graphify explain "get_stats"`.
+- [ ] Interroger la carte du code avec Graphify. La carte est **déjà générée** : c'est le dossier `graphify-out/` à la racine du projet (`graph.json`, `graph.html`, `GRAPH_REPORT.md`). Pas besoin de la créer, il suffit d'installer l'outil qui la lit :
+
+  ```bash
+  uv tool install graphifyy          # deux « y » : c'est le nom du paquet
+  graphify explain "get_stats"       # depuis la racine du projet, là où se trouve graphify-out/
+  ```
+
+  Pour voir la carte en image, ouvrez `graphify-out/graph.html` dans un navigateur (connexion internet nécessaire).
 - [ ] Demander à l'agent un debug en 4 phases : aucune correction avant d'avoir trouvé la cause racine.
 
 **Vérification.** Un test vu rouge, puis vert, et la cause notée dans `AI_LOG.md` : dans quel fichier était-elle, et pourquoi pas là où le symptôme apparaît ?
@@ -754,6 +761,9 @@ Symptôme : `GET /stats` ne compte pas le même nombre de tâches que `GET /task
 <details>
 <summary>Astuce</summary>
 
+- **`graphify: command not found`** juste après l'installation : lancez `uv tool update-shell`, puis ouvrez un nouveau terminal.
+- **Le dossier `graphify-out/` n'est pas là** (kit récupéré autrement que par le zip) : `graphify update .` le reconstruit en local, sans IA ni clé d'API.
+- La carte date d'avant la mission 1 : elle parle encore de `calc`, que vous avez renommée `build_report`. C'est normal ; `graphify update .` la met à jour.
 - `graphify explain "get_stats"` liste les deux fonctions dont dépend la route. L'une est déjà couverte par des tests verts : la cause est probablement dans l'autre.
 - Comparez avec `GET /tasks` : quel filtre la liste applique-t-elle que les statistiques n'appliquent pas ?
 - Si l'agent propose un correctif dès sa première réponse, demandez-lui d'abord la phase 1 : reproduire et localiser la cause.
