@@ -898,6 +898,6 @@ Mission 3 terminée ? Passez au projet : une application web qui transforme n'im
   4. Le test vérifié : son nom, vu rouge puis vert
   5. Ce que nous saurions expliquer sans l'IA
 - [ ] Commiter. Il n'y a rien à rendre : le travail reste sur votre machine.
-- [ ] Chacun note son plan personnel sur Slido : 3 raccourcis, 1 snippet ou script, 1 habitude d'organisation à tester cette semaine.
+- [ ] Chacun complète `notes_perso.md`, seul, sur sa propre machine : 3 raccourcis, 1 snippet ou script, 1 habitude d'organisation à tester cette semaine, ce qu'il retient et la question qu'il lui reste. Ce fichier est pour vous : relisez-le dans une semaine.
 
 Pendant ses passages, le formateur choisit 2 diffs pour un Code Roast bienveillant : pouvait-on faire plus simple ?
