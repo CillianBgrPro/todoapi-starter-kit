@@ -1,6 +1,6 @@
-# Missions de l'après-midi
+# Missions
 
-Cet après-midi, en binôme, vous appliquez sur ce Starter Kit tout ce qui a été montré le matin. Chaque étape se termine par une **vérification** : ne passez à la suivante que lorsqu'elle est réussie.
+En binôme, vous appliquez sur ce Starter Kit ce qui a été montré en amphi. Chaque étape se termine par une **vérification** : ne passez à la suivante que lorsqu'elle est réussie.
 
 Sous chaque étape, deux menus s'ouvrent d'un clic si vous êtes bloqués :
 
@@ -9,26 +9,26 @@ Sous chaque étape, deux menus s'ouvrent d'un clic si vous êtes bloqués :
 
 > Pour lire ce fichier mis en forme dans VS Code : Ctrl+Shift+V (aperçu Markdown).
 
-## Règles de l'après-midi
+## Règles
 
-| Horaire | Étape | IA |
-| --- | --- | --- |
-| 13h30 – 13h45 | Avant de commencer | Non |
-| 13h45 – 14h45 | Mission 1 : booster son IDE | Non |
-| 14h45 – 15h15 | Mission 2 : déboguer | Non |
-| 15h15 – 15h30 | Pause | |
-| 15h30 – 16h30 | Mission 3 : travailler proprement avec un agent | Oui |
-| 16h30 – 17h00 | Bilan | |
+| Étape | IA |
+| --- | --- |
+| Avant de commencer | Non |
+| Mission 1 : booster son IDE | Non |
+| Mission 2 : déboguer | Non |
+| Mission 3 : travailler proprement avec un agent | Oui |
+| Projet : voir [PROJET.md](PROJET.md) | Oui |
+| Bilan | |
 
 - **Pilote et relecteur.** Le pilote tient le clavier, le relecteur vérifie chaque modification et note dans `AI_LOG.md`. Échangez les rôles à chaque mission.
-- **Une étape à la fois.** En retard sur l'horaire ? Passez à la mission suivante à l'heure prévue et revenez plus tard sur l'étape manquée.
-- **Sans IA pour les missions 1 et 2.** L'assistant reste fermé jusqu'à 15h30 : ces missions entraînent vos réflexes d'outils.
+- **Une étape à la fois.** Prenez le temps de réussir chaque vérification : comprendre compte plus qu'aller vite. Le formateur vous dira quand passer à la suite.
+- **Sans IA pour les missions 1 et 2.** L'assistant reste fermé jusqu'à la mission 3 : ces missions entraînent vos réflexes d'outils.
 - **Commitez à chaque étape réussie**, avec un message qui dit ce qui a été fait.
-- **Bloqués plus de 20 minutes ?** Ouvrez l'astuce, puis expliquez le problème à voix haute à votre binôme, au binôme voisin, puis au formateur quand il passe.
+- **Bloqués ?** Ouvrez l'astuce, puis expliquez le problème à voix haute à votre binôme, au binôme voisin, puis au formateur quand il passe.
 
 ---
 
-## 13h30 · Avant de commencer (15 min)
+## Avant de commencer
 
 - [ ] **Installer et tester le Starter Kit** sur la machine du pilote, si ce n'est pas déjà fait :
 
@@ -46,11 +46,11 @@ Sous chaque étape, deux menus s'ouvrent d'un clic si vous êtes bloqués :
 - [ ] **Se répartir les rôles de la mission 1.**
   - **Le pilote** tient le clavier : toutes les manipulations se font sur sa machine.
   - **Le relecteur** lit les consignes à voix haute, vérifie chaque modification avant le commit et tient `AI_LOG.md`.
-  - Les rôles s'inversent au début de chaque mission : à 14h45, puis à 15h30.
+  - Les rôles s'inversent au début de chaque mission.
 - [ ] **Préparer `AI_LOG.md`**, le journal d'usage IA déjà présent à la racine du projet.
   - Remplacez `TODO` dans le titre par vos deux prénoms.
-  - Remplissez la section `## Notes` au fil de l'après-midi : hypothèses de la mission 2, revue de la mission 3.
-  - Laissez les 5 questions vides : elles se remplissent au bilan, à 16h30.
+  - Remplissez la section `## Notes` au fil des missions : hypothèses de la mission 2, revue de la mission 3.
+  - Laissez les 5 questions vides : elles se remplissent au bilan.
   - Commitez : `git commit -am "Binôme : <vos prénoms>"`.
 
 **Vérification.** `pytest -q` affiche **24 passed** et `git branch` montre votre branche, `main` et `ai-slop`.
@@ -69,11 +69,11 @@ Sous chaque étape, deux menus s'ouvrent d'un clic si vous êtes bloqués :
 
 ---
 
-## 13h45 · Mission 1 : booster son IDE (1h, sans IA)
+## Mission 1 : booster son IDE (sans IA)
 
 Gardez [RACCOURCIS.md](RACCOURCIS.md) ouvert dans un onglet à côté (Ctrl+K V pour l'aperçu à côté) : tous les raccourcis de cette mission y sont.
 
-### Étape 1 · Refactoring sans souris (15 min, fin visée 14h00)
+### Étape 1 · Refactoring sans souris
 
 La fonction `calc` de `app/services/report.py` calcule les statistiques renvoyées par `GET /stats`. Elle fonctionne (ses 5 tests sont verts), mais elle est difficile à lire : des variables nommées `d`, `x`, `n`, `n1`, `n2`, `p`, `p2`, `o`, `r`, et deux blocs `if/elif/else` presque identiques qui comptent les tâches par priorité. Objectif : la rendre lisible sans changer son comportement, et sans toucher la souris.
 
@@ -166,7 +166,7 @@ Les deux points à vérifier : `done_by_priority` pour les tâches terminées, `
 
 </details>
 
-### Étape 2 · Un script pour la tâche manuelle (20 min, fin visée 14h20)
+### Étape 2 · Un script pour la tâche manuelle
 
 Le README décrit 6 commandes à taper à la main avant chaque démo (section « Démarrer le projet »).
 
@@ -296,14 +296,14 @@ Pour tester : ajoutez un `import os` inutile dans un fichier, tentez un `git com
 
 </details>
 
-### Étape 3 · Snippets et génération (25 min, fin visée 14h45)
+### Étape 3 · Snippets et génération
 
 Deux façons d'arrêter de retaper le même code :
 
 - un **snippet** écrit un petit bloc pendant que vous tapez : un mot-clé, Tab, et le bloc apparaît avec des trous à remplir ;
 - un **générateur** écrit des fichiers entiers d'un coup, à partir d'un modèle à trous (un template Jinja2) et de quelques valeurs. C'est le publipostage de Word appliqué au code.
 
-#### Partie A · Deux snippets (10 min, fin visée 14h30)
+#### Partie A · Deux snippets
 
 - [ ] **Créer le fichier.** Ctrl+Shift+P → « Snippets: Configure Snippets » → « New Snippets file for 'todoapi-starter-kit'… » (en français : « Nouveau fichier d'extraits de code pour… ») → nommez-le `todoapi`. VS Code crée `.vscode/todoapi.code-snippets`.
 - [ ] **Coller le premier snippet.** Remplacez tout le contenu du fichier par :
@@ -381,7 +381,7 @@ Le fichier `.vscode/todoapi.code-snippets` complet :
 
 </details>
 
-#### Partie B · Un générateur Jinja2 (15 min, fin visée 14h45)
+#### Partie B · Un générateur Jinja2
 
 Objectif : créer l'entité `projects` (un nom et une couleur, comme `tags`) avec une seule commande. Le générateur est fourni à moitié écrit dans le dossier `generation/` :
 
@@ -480,7 +480,7 @@ Pour aller plus loin, `corrections/generation/` contient un générateur plus co
 
 ---
 
-## 14h45 · Mission 2 : déboguer (30 min, sans IA)
+## Mission 2 : déboguer (sans IA)
 
 Deux bugs ont été signalés par des utilisateurs : vous n'avez que leur symptôme. Préparez les données avec votre script de la mission 1, lancez l'API en mode debug (configuration « TodoAPI (uvicorn) » de VS Code, F5), puis reproduisez chaque symptôme dans http://127.0.0.1:8000/docs.
 
@@ -596,11 +596,11 @@ def test_tags_do_not_leak_between_tasks(client):
 
 ---
 
-## 15h30 · Mission 3 : travailler proprement avec un agent (1h)
+## Mission 3 : travailler proprement avec un agent
 
 L'assistant est autorisé à partir de maintenant. Le relecteur garde la main sur ce qui est commité : rien n'entre dans le dépôt qu'il ne sache expliquer.
 
-### Étape 1 · Préparer le terrain (15 min, fin visée 15h45)
+### Étape 1 · Préparer le terrain
 
 - [ ] Compléter `AGENTS.md` : commandes de la mission 1 (script, tests, lint), conventions, interdits. Si votre assistant lit un autre fichier (`CLAUDE.md`, `.github/copilot-instructions.md`), copiez-y le contenu ou faites-y référence.
 - [ ] Trouver le faux secret caché dans le code et le retirer.
@@ -667,7 +667,7 @@ Un vrai secret commité doit en plus être changé : il reste lisible dans l'his
 
 </details>
 
-### Étape 2 · Relire un diff généré (10 min, fin visée 15h55)
+### Étape 2 · Relire un diff généré
 
 La branche `ai-slop` contient un export CSV écrit par une IA sans règles. Relisez-le **sans IA** :
 
@@ -741,7 +741,7 @@ def export_tasks(
 
 </details>
 
-### Étape 3 · Le bug 4, en 4 phases (15 min, fin visée 16h10)
+### Étape 3 · Le bug 4, en 4 phases
 
 Symptôme : `GET /stats` ne compte pas le même nombre de tâches que `GET /tasks`.
 
@@ -800,7 +800,7 @@ def test_stats_ignore_deleted_tasks(client):
 
 </details>
 
-### Étape 4 · Une évolution propre (20 min, fin visée 16h30)
+### Étape 4 · Une évolution propre
 
 Demande : ajouter à `GET /tasks` un filtre `priority` et un tri `sort=due_date`.
 
@@ -883,34 +883,13 @@ Dans la relecture, le relecteur vérifie surtout trois choses : aucune ligne ajo
 
 ---
 
-## Bonus · Un projet libre sur votre GitHub
+## Projet · Des flashcards pour apprendre
 
-Mission 3 terminée avant 16h30 ? Démarrez un petit projet à vous, dans l'esprit de la journée : si c'est douloureux, automatisez-le. Vous pourrez le poursuivre après le cours.
-
-Quelques idées :
-
-- un script qui automatise une tâche répétitive de vos projets (installation, nettoyage, sauvegarde) ;
-- un petit outil en ligne de commande (prise de notes, convertisseur, minuteur Pomodoro) ;
-- une mini API FastAPI sur un sujet qui vous plaît.
-
-- [ ] Créer un dépôt vide sur votre GitHub, le cloner et travailler dedans.
-- [ ] Partir sur de bonnes bases : un `AGENTS.md` dès le premier commit, un script qui lance les tests en une commande, un `.gitignore` qui exclut `.env`.
-- [ ] Coder avec votre assistant et les méthodes du jour : spec d'abord, test vu rouge, Ponytail, diff relu par le relecteur.
-- [ ] Tenir un `AI_LOG.md` et un README qui explique comment lancer le projet.
-- [ ] Pousser sur GitHub et envoyer le lien au formateur.
-
-<details>
-<summary>Astuce</summary>
-
-- Gardez-le petit : une seule fonctionnalité qui marche vaut mieux que trois commencées.
-- Réutilisez ce que vous avez construit aujourd'hui : votre script `reset_dev`, vos snippets, votre `AGENTS.md`.
-- Créez le dépôt sur GitHub sans README ni `.gitignore` si vous partez d'un dossier existant : vous éviterez un conflit au premier push.
-
-</details>
+Mission 3 terminée ? Passez au projet : une application web qui transforme n'importe quel fichier de cours en flashcards. Le sujet, les règles et les astuces sont dans [PROJET.md](PROJET.md).
 
 ---
 
-## 16h30 · Bilan (30 min)
+## Bilan
 
 - [ ] Compléter `AI_LOG.md`, une réponse par ligne :
   1. Outil(s) utilisé(s)

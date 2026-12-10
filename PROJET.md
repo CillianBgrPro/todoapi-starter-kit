@@ -4,7 +4,7 @@ Missions terminées ? Place au projet, en binôme, dans un **nouveau dépôt Git
 
 ## Le but
 
-Une flashcard, c'est une question au recto et la réponse au verso. On s'interroge, on retourne la carte, on dit honnêtement si on savait. C'est une des méthodes les plus efficaces pour **mémoriser ses connaissances** : les raccourcis de la matinée, mais aussi un cours de cyber, de data, d'IA, de réseau…
+Une flashcard, c'est une question au recto et la réponse au verso. On s'interroge, on retourne la carte, on dit honnêtement si on savait. C'est une des méthodes les plus efficaces pour **mémoriser ses connaissances** : les raccourcis vus en amphi, mais aussi un cours de cyber, de data, d'IA, de réseau…
 
 Le problème : écrire les cartes à la main prend plus de temps que de réviser.
 
@@ -19,13 +19,13 @@ Premier fichier de test tout trouvé : `RACCOURCIS.md`, dans le kit. Ses tableau
 
 ## Les règles : les méthodes du jour, pas du « vibe coding »
 
-Demander « fais-moi une app de flashcards » à un agent et tout accepter, c'est exactement ce qu'on a vu ce matin. Le projet est noté sur la méthode autant que sur le résultat.
+Demander « fais-moi une app de flashcards » à un agent et tout accepter, c'est exactement ce qu'on a critiqué en amphi. Le projet est noté sur la méthode autant que sur le résultat.
 
 - [ ] **`AGENTS.md` avant la première ligne de code** : la stack, les commandes, les conventions, les interdits.
 - [ ] **Un plan validé par le binôme** avant que l'agent ne code (Superpowers : brainstorming puis plan).
 - [ ] **Les règles métier testées** : l'import d'un fichier et l'algorithme de révision, chaque test vu rouge puis vert.
 - [ ] **Chaque diff relu** avant d'être accepté, et des petits commits.
-- [ ] **`AI_LOG.md` tenu à jour**, comme cet après-midi.
+- [ ] **`AI_LOG.md` tenu à jour**, comme pendant les missions.
 - [ ] **Aucun secret dans le dépôt** : clé d'API dans `.env`, `.env` dans `.gitignore` dès le premier commit.
 - [ ] **Règle de démo** : chaque membre du binôme sait expliquer n'importe quel fichier du projet.
 
