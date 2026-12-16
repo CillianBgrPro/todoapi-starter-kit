@@ -14,7 +14,7 @@ def build_report(d, today=None):
     open_by_priority = {"low": 0, "medium": 0, "high": 0}
     done_by_priority = {"low": 0, "medium": 0, "high": 0}
     overdue = 0
-    for t in d:
+    for t in done_by_priority:
         if t["status"] == "done":
             done = done + 1
             if t["priority"] == "high":
