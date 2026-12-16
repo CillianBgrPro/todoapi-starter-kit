@@ -9,3 +9,5 @@
 ## Notes
 
 <!-- Hypothèses de la mission 2, revue de la mission 3, nombre de clics de souris… -->
+
+Nombre de clics de souris: 7

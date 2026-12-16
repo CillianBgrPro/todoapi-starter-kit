@@ -51,3 +51,4 @@ def build_report(d, today=None):
     res["done_by_priority"] = done_by_priority
     res["overdue"] = overdue
     return res
+
