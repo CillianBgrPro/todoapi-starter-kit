@@ -17,23 +17,13 @@ def build_report(d, today=None):
     for t in done_by_priority:
         if t["status"] == "done":
             done = done + 1
-            if t["priority"] == "high":
-                done_by_priority["high"] = done_by_priority["high"] + 1
-            elif t["priority"] == "medium":
-                done_by_priority["medium"] = done_by_priority["medium"] + 1
-            else:
-                done_by_priority["low"] = done_by_priority["low"] + 1
+            count_priority(done_by_priority, t)
         else:
             if t["status"] == "in_progress":
                 in_progress = in_progress + 1
             else:
                 todo = todo + 1
-            if t["priority"] == "high":
-                open_by_priority["high"] = open_by_priority["high"] + 1
-            elif t["priority"] == "medium":
-                open_by_priority["medium"] = open_by_priority["medium"] + 1
-            else:
-                open_by_priority["low"] = open_by_priority["low"] + 1
+            count_priority(open_by_priority, t)
             if t["due_date"] is not None:
                 if t["due_date"] < today:
                     overdue = overdue + 1
@@ -42,12 +32,14 @@ def build_report(d, today=None):
         completion_rate = round(done * 100 / tot, 1)
     else:
         completion_rate = 0.0
-    res["total"] = tot
-    res["done"] = done
-    res["in_progress"] = in_progress
-    res["todo"] = todo
-    res["completion_rate"] = completion_rate
-    res["open_by_priority"] = open_by_priority
-    res["done_by_priority"] = done_by_priority
-    res["overdue"] = overdue
-    return res
+    return {"total": tot, "done": done, "in_progress": in_progress, "todo": todo, "completion_rate": completion_rate,
+            "open_by_priority": open_by_priority, "done_by_priority": done_by_priority, "overdue": overdue}
+
+
+def count_priority(done_by_priority, t):
+    if t["priority"] == "high":
+        done_by_priority["high"] += 1
+    elif t["priority"] == "medium":
+        done_by_priority["medium"] += 1
+    else:
+        done_by_priority["low"] += 1
