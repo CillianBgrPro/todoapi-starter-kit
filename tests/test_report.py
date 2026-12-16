@@ -1,4 +1,4 @@
-from app.services.report import calc
+from app.services.report import build_report
 
 
 def task(status="todo", priority="medium", due_date=None):
@@ -6,14 +6,14 @@ def task(status="todo", priority="medium", due_date=None):
 
 
 def test_empty_list():
-    report = calc([], "2026-01-15")
+    report = build_report([], "2026-01-15")
     assert report["total"] == 0
     assert report["completion_rate"] == 0.0
 
 
 def test_counts_by_status():
     tasks = [task("done"), task("done"), task("in_progress"), task("todo")]
-    report = calc(tasks, "2026-01-15")
+    report = build_report(tasks, "2026-01-15")
     assert report["total"] == 4
     assert report["done"] == 2
     assert report["in_progress"] == 1
@@ -23,7 +23,7 @@ def test_counts_by_status():
 
 def test_counts_by_priority():
     tasks = [task("done", "high"), task("todo", "high"), task("todo", "low")]
-    report = calc(tasks, "2026-01-15")
+    report = build_report(tasks, "2026-01-15")
     assert report["done_by_priority"] == {"low": 0, "medium": 0, "high": 1}
     assert report["open_by_priority"] == {"low": 1, "medium": 0, "high": 1}
 
@@ -35,7 +35,7 @@ def test_overdue_ignores_done_tasks():
         task("todo", due_date="2026-01-20"),
         task("done", due_date="2026-01-01"),
     ]
-    assert calc(tasks, "2026-01-15")["overdue"] == 2
+    assert build_report(tasks, "2026-01-15")["overdue"] == 2
 
 
 def test_stats_endpoint(client):

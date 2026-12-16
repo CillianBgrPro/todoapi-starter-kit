@@ -3,51 +3,51 @@
 import datetime
 
 
-def calc(d, x=None):
+def build_report(d, today=None):
     # d : liste des tâches, x : date du jour au format AAAA-MM-JJ
-    if x is None:
-        x = datetime.date.today().isoformat()
+    if today is None:
+        today = datetime.date.today().isoformat()
     res = {}
-    n = 0
-    n1 = 0
-    n2 = 0
-    p = {"low": 0, "medium": 0, "high": 0}
-    p2 = {"low": 0, "medium": 0, "high": 0}
-    o = 0
+    done = 0
+    in_progress = 0
+    todo = 0
+    open_by_priority = {"low": 0, "medium": 0, "high": 0}
+    done_by_priority = {"low": 0, "medium": 0, "high": 0}
+    overdue = 0
     for t in d:
         if t["status"] == "done":
-            n = n + 1
+            done = done + 1
             if t["priority"] == "high":
-                p2["high"] = p2["high"] + 1
+                done_by_priority["high"] = done_by_priority["high"] + 1
             elif t["priority"] == "medium":
-                p2["medium"] = p2["medium"] + 1
+                done_by_priority["medium"] = done_by_priority["medium"] + 1
             else:
-                p2["low"] = p2["low"] + 1
+                done_by_priority["low"] = done_by_priority["low"] + 1
         else:
             if t["status"] == "in_progress":
-                n1 = n1 + 1
+                in_progress = in_progress + 1
             else:
-                n2 = n2 + 1
+                todo = todo + 1
             if t["priority"] == "high":
-                p["high"] = p["high"] + 1
+                open_by_priority["high"] = open_by_priority["high"] + 1
             elif t["priority"] == "medium":
-                p["medium"] = p["medium"] + 1
+                open_by_priority["medium"] = open_by_priority["medium"] + 1
             else:
-                p["low"] = p["low"] + 1
+                open_by_priority["low"] = open_by_priority["low"] + 1
             if t["due_date"] is not None:
-                if t["due_date"] < x:
-                    o = o + 1
-    tot = n + n1 + n2
+                if t["due_date"] < today:
+                    overdue = overdue + 1
+    tot = done + in_progress + todo
     if tot > 0:
-        r = round(n * 100 / tot, 1)
+        completion_rate = round(done * 100 / tot, 1)
     else:
-        r = 0.0
+        completion_rate = 0.0
     res["total"] = tot
-    res["done"] = n
-    res["in_progress"] = n1
-    res["todo"] = n2
-    res["completion_rate"] = r
-    res["open_by_priority"] = p
-    res["done_by_priority"] = p2
-    res["overdue"] = o
+    res["done"] = done
+    res["in_progress"] = in_progress
+    res["todo"] = todo
+    res["completion_rate"] = completion_rate
+    res["open_by_priority"] = open_by_priority
+    res["done_by_priority"] = done_by_priority
+    res["overdue"] = overdue
     return res

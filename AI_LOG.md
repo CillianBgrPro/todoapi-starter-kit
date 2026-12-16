@@ -1,4 +1,4 @@
-# Journal d'usage IA — binôme : TODO
+# Journal d'usage IA — binôme : Bauger Cillian - Eliot Tourtelier
 
 1. Outil(s) utilisé(s) :
 2. Ce que nous avons demandé à l'agent :
